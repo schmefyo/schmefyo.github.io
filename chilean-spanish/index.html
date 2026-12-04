@@ -110,6 +110,19 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 8px}
 .boxes i.on{background:var(--ok)}
 .empty{text-align:center;padding:30px 16px;color:var(--soft)}
 .banner{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--copperbg);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.lcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;min-height:64px}
+.lcard:hover{border-color:var(--copper)}
+.lcard:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.chip{font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--panel);color:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.chip.done{background:var(--okbg);color:var(--ok);border-color:transparent}
+.tipbox p{margin:0 0 10px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tbl th{font-size:13px;color:var(--soft);font-weight:700}
+.gw{border-bottom:1.5px dotted var(--soft);cursor:pointer}
+.gw:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.gsheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:2px solid var(--copper);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px))}
+.typein input{flex:1;min-width:0;font:16px Figtree,sans-serif;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;min-height:48px;background:var(--bg);color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){.lines li.playing .es{transition:color .2s}}
 </style>
 
@@ -177,10 +190,14 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 8px}
   </section>
 
   <section id="practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
-    <h2>Pronouns and past tenses</h2>
-    <p class="lead">Ten questions from the same weekend. Wrong answers go to your review list.</p>
-    <div id="quiz"></div>
-    <div class="panel row" style="justify-content:space-between"><span class="score" id="score">0 of 10 answered</span><button class="btn small" id="resetQuiz">Start over</button></div>
+    <h2>Practice</h2>
+    <p class="lead">Short lessons first, then drills on pronouns and past tenses. Wrong answers go to your review list.</p>
+    <div class="seg" role="group" aria-label="Practice type"><button id="pmLessons" aria-pressed="true">Lessons</button><button id="pmDrills" aria-pressed="false">Drills</button></div>
+    <div id="lessonsView" style="margin-top:16px"></div>
+    <div id="drillsView" hidden style="margin-top:16px">
+      <div id="quiz"></div>
+      <div class="panel row" style="justify-content:space-between"><span class="score" id="score">0 of 10 answered</span><button class="btn small" id="resetQuiz">Start over</button></div>
+    </div>
   </section>
 
   <section id="chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
@@ -204,6 +221,8 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 8px}
     <div id="reviewLater"></div>
   </section>
 </main>
+
+<div class="gsheet" id="gsheet" hidden aria-live="polite"></div>
 
 <!-- ============ AUDIO ENGINE (swap point) ============
   Everything that makes sound lives here. The rest of the app only calls:
@@ -374,10 +393,9 @@ $("#stopBtn").addEventListener("click", () => { A.stop(); heard = true; $("#reve
 $("#revealBtn").addEventListener("click", () => { $("#scriptLock").hidden = true; $("#scriptBox").hidden = false; });
 $("#trBtn").addEventListener("click", e => { trOn = !trOn; e.target.setAttribute("aria-pressed", trOn); e.target.textContent = trOn ? "Hide English" : "Show English"; renderLines(); });
 function renderLines(){
-  $("#lines").innerHTML = DIALOGUE.map((L,i) => `<li><span class="who">${L.who}</span><span class="es">${esc(L.text)}</span><button class="play1" data-i="${i}" aria-label="Play this line">▶</button>${trOn ? `<span class="en">${esc(L.en)}</span>` : ""}</li>`).join("");
+  $("#lines").innerHTML = DIALOGUE.map((L,i) => `<li><span class="who">${L.who}</span><span class="es">${gloss(L.text)}</span><button class="play1" data-i="${i}" aria-label="Play this line">▶</button>${trOn ? `<span class="en">${esc(L.en)}</span>` : ""}</li>`).join("");
 }
 $("#lines").addEventListener("click", e => { const b = e.target.closest(".play1"); if (b) play([DIALOGUE[+b.dataset.i]]); });
-renderLines();
 $("#gloss").innerHTML = GLOSS.map(g => `<li><span class="term">${esc(g.t)}</span><span class="tag ${g.tag[0]}">${g.tag[1]}</span>${g.check ? '<span class="tag check">Check with a Chilean</span>' : ""}<p>${esc(g.d)}</p></li>`).join("");
 
 /* ---------- Review store (db per person, else this browser) ---------- */
@@ -408,7 +426,7 @@ loadLocal();
     const timer = setTimeout(() => { $("#storeNote").textContent = "Can't reach your saved list right now. New mistakes are still kept."; }, 10000);
     col.onSnapshot(snap => {
       if (!snap.metadata.fromCache) clearTimeout(timer);
-      const fromDb = {}; snap.docs.forEach(d => fromDb[d.id] = d.data());
+      const fromDb = {}; snap.docs.forEach(d => { if (d.id === "_progress") mergeProg(d.data() && d.data().done); else fromDb[d.id] = d.data(); });
       const local = items; items = fromDb;
       Object.values(local).forEach(it => { if (!items[it.id]) put(it); });
       try { localStorage.removeItem("finde.review"); } catch(e){}
@@ -426,6 +444,190 @@ function refreshDue(){
   $("#dueText").textContent = n === 1 ? "1 mistake is ready to review." : `${n} mistakes are ready to review.`;
 }
 setInterval(refreshDue, 30e3);
+
+/* ---------- Lessons (own code and content; the lesson shape follows the MIT-licensed Parlance data format: tip, words, sentences, three blanks) ---------- */
+const LESSONS = [
+{id:"cl-1-1", title:"What are you doing this weekend?", sub:"Voseo: vai, tenís, querís",
+ tip:{title:"Voseo: how friends talk",
+  body:"Chileans use **tú** as the pronoun, but with friends the verb takes the **voseo** form: the ending changes, not the pronoun. **vas** becomes **vai**, **tienes** becomes **tenís**, **quieres** becomes **querís**, and **eres** becomes **erís**.\n\nHow casual is it? Very casual. It's normal with friends, family, and classmates, but use **usted** with strangers, older people, and at work. You'll also hear **¿cachai?** (“you know?”, casual) and **po** (a softener like “then” or “you know”, casual). **ya** means “OK”, and **al tiro** means “right away”, both casual.",
+  ex:[["¿Qué vai a hacer este finde?","What are you doing this weekend?"],["¿Tenís algún panorama?","Do you have any plans?"],["Nada todavía, po.","Nothing yet, you know."]],
+  tbl:{cap:"Tú forms with friends", head:["Standard tú","Chilean voseo"], rows:[["vas","**vai**"],["tienes","**tenís**"],["quieres","**querís**"],["eres","**erís**"]]}},
+ vocab:[["el finde","weekend","m","casual"],["el panorama","plan|outing|activity","m","neutral"],["juntarse","to meet up|to get together","","neutral"],["¿qué onda?","what’s up|what’s going on|how’s it going","","casual"],["po","you know|then|well","","casual"],["ya","OK|okay|sure|alright","","neutral"],["al tiro","right away|immediately|straight away","","casual"]],
+ sents:[["¿Qué vai a hacer este finde?","What are you doing this weekend?"],["¿Tenís algún panorama?","Do you have any plans?"],["Nada todavía, po.","Nothing yet, you know."],["Ya, nos juntamos el sábado.","OK, let’s meet up on Saturday."],["Voy al tiro.","I’m coming right away."]],
+ blanks:[["¿Qué ___ a hacer este finde?","vai|voy|va","What are you doing this weekend?"],["¿___ algún panorama?","Tenís|Tengo|Tiene","Do you have any plans?"],["Nada todavía, ___.","po|al tiro|ya","Nothing yet, you know."]]},
+{id:"cl-1-2", title:"Where and when", sub:"Cerros, picadas, “en la mañana”",
+ tip:{title:"Hills, picadas, and “en la mañana”",
+  body:"Santiago plans often start with a **cerro** (a hill, like Cerro San Cristóbal) and end at a **picada**, a small, cheap place with great food (casual and friendly). For the time of day, Chileans say **en la mañana**, **en la tarde**, and **en la noche**.\n\nTo suggest something, use **mejor** (“better”) or the “let’s” form: **Almorcemos en una picada**. Chileans also say **fome** for “boring” (casual, fine with friends) and **bacán** for “great” (casual; it may sound a little dated to younger speakers, so check with a Chilean).",
+  ex:[["Subimos el cerro temprano.","We’re climbing the hill early."],["Almorcemos en una picada.","Let’s have lunch at a picada."],["Mejor en la mañana.","Better in the morning."]]},
+ vocab:[["el cerro","hill|small mountain","m","neutral"],["la picada","small local eatery|cheap local restaurant|local food spot","f","casual"],["temprano","early","","neutral"],["tarde","late","","neutral"],["almorzar","to have lunch|to eat lunch","","neutral"],["en la mañana","in the morning","","neutral"],["fome","boring|dull","","casual"],["bacán","great|awesome|cool","","casual",true]],
+ sents:[["Subimos el cerro temprano.","We’re climbing the hill early."],["¿A qué hora nos juntamos?","What time shall we meet up?"],["Almorcemos en una picada.","Let’s have lunch at a picada."],["Mejor temprano, porque después hace calor.","Better early, because later it gets hot."],["Ese panorama es fome.","That plan is boring."]],
+ blanks:[["Nos juntamos en la ___.","mañana|picada|finde","We meet in the morning."],["Almorcemos en una ___.","picada|mañana|cerro","Let’s have lunch at a picada."],["Subimos el ___ temprano.","cerro|finde|panorama","We climb the hill early."]]},
+{id:"cl-1-3", title:"What we did", sub:"Preterite for finished events",
+ tip:{title:"The preterite for finished events",
+  body:"Use the **preterite** for a finished event at a specific time: **El sábado subí el cerro** (“Last Saturday I climbed the hill”). The **tú** form stays standard here, so write **fuiste**, **subiste**, and **comiste**. The voseo ending shows up mostly in the present.\n\nRegular endings: **-é, -aste, -ó** for -ar verbs, and **-í, -iste, -ió** for -er and -ir verbs. Very common and irregular: **fui** (I went) and **fuiste** (you went). A good test: if you can add “and then it was over”, use the preterite.",
+  ex:[["El sábado pasado subí el cerro.","Last Saturday I climbed the hill."],["Descubrí una picada buenísima.","I found a great picada."],["¿Adónde fuiste el finde?","Where did you go this weekend?"]],
+  tbl:{cap:"Preterite endings", head:["Who","-ar / -er, -ir"], rows:[["yo","-é / -í"],["tú","-aste / -iste"],["él, ella","-ó / -ió"]]}},
+ vocab:[["subir","to climb|to go up","","neutral"],["descubrir","to discover|to find","","neutral"],["llegar","to arrive|to get there","","neutral"],["ir","to go","","neutral"],["pasado","last|past","","neutral"],["anoche","last night","","neutral"],["la micro","bus|city bus","f","casual"]],
+ sents:[["El sábado pasado subí el cerro.","Last Saturday I climbed the hill."],["Descubrí una picada buenísima.","I discovered a great picada."],["¿Adónde fuiste el finde?","Where did you go this weekend?"],["Llegué tarde porque no pasó la micro.","I arrived late because the bus didn’t come."],["Anoche me junté con la Javi.","Last night I met up with Javi."]],
+ blanks:[["El sábado pasado ___ el cerro. (I climbed)","subí|subía|subo","Last Saturday I climbed the hill."],["¿Adónde ___ el finde? (you went)","fuiste|ibas|vas","Where did you go this weekend?"],["___ tarde porque no pasó la micro. (I arrived)","Llegué|Llegaba|Llego","I arrived late because the bus didn’t come."]]},
+{id:"cl-1-4", title:"Telling people", sub:"lo, la, le, se",
+ tip:{title:"Pronouns: who gets what",
+  body:"**lo** and **la** replace the thing: **Llevo el agua** becomes **La llevo** (“I’m bringing it”; **agua** takes **la** as a pronoun because it is feminine). **le** is the person who receives it: **Le avisé a la Javi** (“I let Javi know”). In casual Chilean speech, people put **la** before a first name (**la Javi**), which is friendly and informal.\n\nWhen **le** meets **lo** or **la**, **le** turns into **se**: **Se lo conté** (“I told him it”). Placement: the pronoun goes before a conjugated verb (**Le avisé**) or on the end of an infinitive or command (**avisarle**, **avísale**).",
+  ex:[["¿Le avisaste a la Javi?","Did you let Javi know?"],["Yo la llevo.","I’ll bring it."],["Se lo conté ayer.","I told him it yesterday."]],
+  tbl:{cap:"Which pronoun?", head:["Role","Form"], rows:[["the thing (m)","**lo**"],["the thing (f)","**la**"],["the person (to)","**le**"],["le + lo/la","**se lo / se la**"]]}},
+ vocab:[["avisar","to let know|to notify|to tell","","neutral"],["contar","to tell|to recount","","neutral"],["llevar","to bring|to take|to carry","","neutral"],["invitar","to invite","","neutral"],["el agua","water","f","neutral"],["ayer","yesterday","","neutral"],["la Javi","Javi (Javiera)","","casual"]],
+ sents:[["¿Le avisaste a la Javi?","Did you let Javi know?"],["Sí, le avisé anoche.","Yes, I let her know last night."],["Llevemos agua. Yo la llevo.","Let’s bring water. I’ll bring it."],["Se lo conté ayer.","I told him it yesterday."],["¿La invitamos al cerro?","Shall we invite her to the hill?"]],
+ blanks:[["¿___ avisaste a la Javi?","Le|La|Lo","Did you let Javi know?"],["Yo ___ llevo. (the water)","la|lo|le","I’ll bring it."],["Se ___ conté ayer. (the news)","lo|la|le","I told him it yesterday."]]}
+];
+const TAGLBL = {neutral:"Neutral", casual:"Casual", very:"Very casual", vulgar:"Mildly vulgar"};
+const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[¿¡?!.,;:()“”"…]/g,"").replace(/\s+/g," ").trim();
+const md = s => "<p>" + esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n\n/g,"</p><p>") + "</p>";
+const mdi = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = s => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+
+/* ---------- Tap-for-meaning ---------- */
+const GM = new Map();
+GLOSS.forEach(g => g.t.split(/,|\//).map(x => x.trim()).filter(Boolean).forEach(k => GM.set(fold(k), {t:k, m:g.d, tag:g.tag, check:g.check})));
+LESSONS.forEach(l => l.vocab.forEach(v => {
+  const rec = {t:v[0], m:v[1].split("|")[0], tag: v[3] ? [v[3], TAGLBL[v[3]]] : null, check:!!v[4]};
+  [v[0], v[0].replace(/^(el|la|los|las) /, "")].forEach(k => { if (!GM.has(fold(k))) GM.set(fold(k), rec); });
+}));
+function gloss(text){
+  const re = /[\p{L}\p{N}’'-]+/gu, ws = []; let m;
+  while ((m = re.exec(text))) ws.push({s:m.index, e:m.index + m[0].length});
+  let out = "", pos = 0, i = 0;
+  while (i < ws.length) {
+    let hit = null, n = 0;
+    for (let k = Math.min(3, ws.length - i); k >= 1 && !hit; k--) {
+      let spaces = true;
+      for (let j = i; j < i + k - 1; j++) if (/\S/.test(text.slice(ws[j].e, ws[j + 1].s))) spaces = false;
+      if (!spaces) continue;
+      const key = fold(text.slice(ws[i].s, ws[i + k - 1].e));
+      if (GM.has(key)) { hit = key; n = k; }
+    }
+    if (hit) { out += esc(text.slice(pos, ws[i].s)) + `<span class="gw" tabindex="0" data-k="${esc(hit)}">${esc(text.slice(ws[i].s, ws[i + n - 1].e))}</span>`; pos = ws[i + n - 1].e; i += n; }
+    else i++;
+  }
+  return out + esc(text.slice(pos));
+}
+const sheet = $("#gsheet");
+document.addEventListener("click", e => {
+  const w = e.target.closest(".gw");
+  if (w) {
+    const g = GM.get(w.dataset.k); if (!g) return;
+    sheet.innerHTML = `<div class="wrap"><div class="row" style="justify-content:space-between"><div><b>${esc(g.t)}</b>${g.tag ? `<span class="tag ${g.tag[0]}">${esc(g.tag[1])}</span>` : ""}${g.check ? '<span class="tag check">Check with a Chilean</span>' : ""}</div><button class="btn small" data-say="${esc(g.t)}">▶ Hear</button></div><p style="margin:6px 0 0">${esc(g.m)}</p></div>`;
+    sheet.hidden = false; return;
+  }
+  if (!e.target.closest("#gsheet")) sheet.hidden = true;
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList?.contains("gw")) e.target.click(); if (e.key === "Escape") sheet.hidden = true; });
+document.addEventListener("click", e => { const b = e.target.closest("[data-say]"); if (b && !b.closest(".rv") && !b.closest("#lessonsView")) A.speak([{id:"s", text:b.dataset.say, speaker:0}], {rate}); });
+
+/* ---------- Progress (kept with the review list when signed in, else in this browser) ---------- */
+let prog = {done:{}};
+try { prog.done = JSON.parse(localStorage.getItem("finde.progress") || "{}"); } catch(e){}
+function mergeProg(d){ if (!d) return; for (const [k, v] of Object.entries(d)) if (!prog.done[k] || v.best > prog.done[k].best) prog.done[k] = v; if (!$("#practice").hidden) renderLessons(); }
+function saveProg(){
+  try { localStorage.setItem("finde.progress", JSON.stringify(prog.done)); } catch(e){}
+  if (col) col.doc("_progress").set({kind:"progress", done:prog.done}).catch(() => {});
+}
+
+/* ---------- Answer checking: ignores case and punctuation, forgives missing accents but says so ---------- */
+function checkTyped(val, ans){
+  const n1 = s => String(s).toLowerCase().replace(/[¿¡?!.,;:“”"…]/g, "").replace(/\s+/g, " ").trim();
+  if (n1(val) === n1(ans)) return {ok:true, note:""};
+  if (fold(val) === fold(ans)) return {ok:true, note:"Right. Watch the accents or ñ: " + ans};
+  return {ok:false, note:""};
+}
+
+/* ---------- Questions ---------- */
+function buildQs(l){
+  const allV = LESSONS.flatMap(x => x.vocab.map(v => v[1].split("|")[0]));
+  const allS = LESSONS.flatMap(x => x.sents.map(s => s[1]));
+  const canHear = A.status().engine !== "none";
+  const qs = [];
+  shuf(l.vocab).slice(0, 5).forEach(v => {
+    const ans = v[1].split("|")[0];
+    qs.push({type:"pick", key:v[0], stem:v[0], hint:"What does it mean?", ans, opts:shuf([ans, ...shuf(allV.filter(x => x !== ans)).slice(0, 3)]), why:v[0] + " = " + v[1].split("|").join(" · ")});
+  });
+  shuf(l.sents).slice(0, 2).forEach(s => {
+    qs.push({type:"hear", key:s[0], stem:canHear ? "Listen, then choose the meaning." : s[0], hint:canHear ? "Tap play as often as you like." : "Choose the meaning.", speak:canHear ? s[0] : "", ans:s[1], opts:shuf([s[1], ...shuf(allS.filter(x => x !== s[1])).slice(0, 2)]), why:s[0] + " = " + s[1]});
+  });
+  l.blanks.forEach(b => {
+    const o = b[1].split("|");
+    qs.push({type:"blank", key:b[0], stem:b[0], hint:b[2], ans:o[0], opts:shuf(o), why:b[0].replace("___", o[0]) + " (" + b[2] + ")"});
+  });
+  shuf(l.sents).slice(0, 2).forEach(s => qs.push({type:"type", key:s[0], stem:s[1], hint:"Write it in Spanish.", ans:s[0], opts:null, why:s[0]}));
+  return shuf(qs);
+}
+const LS = {open:null, step:"list", qs:[], n:0, right:0, res:null};
+function qCard(q){
+  const r = LS.res, say = q.speak ? `<button class="btn small" data-say="${esc(q.speak)}">▶ Play</button>` : "";
+  let body;
+  if (q.type === "type") {
+    body = `<div class="typein row"><input id="typeAns" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" ${r ? "disabled" : ""} value="${r ? esc(r.typed) : ""}" aria-label="Your answer in Spanish"><button class="btn primary" data-chk ${r ? "disabled" : ""}>Check</button></div>`;
+  } else {
+    body = `<div class="opts">${q.opts.map((o, k) => `<button class="opt ${r && o === q.ans ? "right" : ""} ${r && r.pick === k && o !== q.ans ? "wrong" : ""}" data-k="${k}" ${r ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
+  }
+  return `<div class="q"><div class="n">Question ${LS.n + 1} of ${LS.qs.length}</div><div class="stem">${esc(q.stem)}</div><p class="hint">${esc(q.hint)}</p>${say ? `<p style="margin:0 0 10px">${say}</p>` : ""}${body}
+    ${r ? `<p class="why"><b>${r.ok ? "Right." : "Not quite."}</b> ${esc(r.note || "")} ${esc(q.why)}</p><button class="btn primary" data-nextq style="margin-top:10px">${LS.n + 1 < LS.qs.length ? "Next" : "See results"}</button>` : ""}</div>`;
+}
+function answerQ(ok, pick, typed, note){
+  const q = LS.qs[LS.n]; LS.res = {ok, pick, typed, note};
+  if (ok) LS.right++;
+  else addMistake({id:"q-" + hash(LS.open + "|" + q.type + "|" + q.key), kind:"q", qtype:q.type, stem:q.stem, hint:q.hint, speak:q.speak || "", opts:q.opts, ans:q.ans, why:q.why, lesson:LESSONS.find(x => x.id === LS.open).title});
+  renderLessons();
+}
+function renderLessons(){
+  const v = $("#lessonsView"), l = LESSONS.find(x => x.id === LS.open), back = `<button class="btn small" data-back>← All lessons</button>`;
+  if (!l) {
+    v.innerHTML = `<h3 style="margin-top:0">Unit 1: Weekend plans in Santiago</h3>` + LESSONS.map((x, i) => { const p = prog.done[x.id]; return `<button class="lcard" data-open="${x.id}"><span><b>${i + 1}. ${esc(x.title)}</b><br><span class="note">${esc(x.sub)}</span></span><span class="chip ${p ? "done" : ""}">${p ? "✓ " + p.best + " of " + p.total : "Start"}</span></button>`; }).join("") + `<p class="note">Each lesson has a tip, the words, and about twelve questions. Tap any underlined word for its meaning.</p>`;
+    return;
+  }
+  if (LS.step === "tip") {
+    const t = l.tip;
+    v.innerHTML = `${back}<h2 style="margin-top:14px">${esc(l.title)}</h2><div class="panel tipbox"><h3 style="margin-top:0">${esc(t.title)}</h3>${md(t.body)}
+      <ul class="lines">${t.ex.map(e => `<li style="grid-template-columns:minmax(0,1fr) auto"><span class="es">${gloss(e[0])}</span><button class="play1" data-say="${esc(e[0])}" aria-label="Hear this">▶</button><span class="en" style="grid-column:1">${esc(e[1])}</span></li>`).join("")}</ul>
+      ${t.tbl ? `<p class="note" style="margin-bottom:4px"><b>${esc(t.tbl.cap)}</b></p><div class="scroll"><table class="tbl"><thead><tr>${t.tbl.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.tbl.rows.map(r => `<tr>${r.map(c => `<td>${mdi(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}</div>
+      <p><button class="btn primary" data-step="words">See the words</button></p>`;
+  } else if (LS.step === "words") {
+    v.innerHTML = `${back}<h2 style="margin-top:14px">Words and phrases</h2><ul class="gloss">${l.vocab.map(w => `<li><span class="term">${esc(w[0])}</span>${w[3] ? `<span class="tag ${w[3]}">${TAGLBL[w[3]]}</span>` : ""}${w[4] ? '<span class="tag check">Check with a Chilean</span>' : ""}<button class="play1" data-say="${esc(w[0])}" aria-label="Hear ${esc(w[0])}">▶</button><p>${esc(w[1].split("|").join(" · "))}</p></li>`).join("")}</ul>
+      <h3>Sentences</h3><ul class="lines">${l.sents.map(s => `<li style="grid-template-columns:minmax(0,1fr) auto"><span class="es">${gloss(s[0])}</span><button class="play1" data-say="${esc(s[0])}" aria-label="Hear this">▶</button><span class="en" style="grid-column:1">${esc(s[1])}</span></li>`).join("")}</ul>
+      <p><button class="btn primary" data-step="q">Start the questions</button></p>`;
+  } else if (LS.step === "q") {
+    v.innerHTML = `${back}<div style="margin-top:14px">${qCard(LS.qs[LS.n])}</div>`;
+    const i = $("#typeAns"); if (i && !LS.res) i.focus({preventScroll:true});
+  } else {
+    const best = prog.done[l.id];
+    v.innerHTML = `${back}<h2 style="margin-top:14px">${LS.right} of ${LS.qs.length} right</h2><p class="lead">${LS.right === LS.qs.length ? "Perfect. Nothing to review from this lesson." : "The ones you missed are in your review list. They come back in 10 minutes, then 1, 3, 7, and 16 days."}</p>${best ? `<p class="note">Your best: ${best.best} of ${best.total}.</p>` : ""}
+      <div class="row"><button class="btn primary" data-open="${l.id}" data-again>Try again</button><button class="btn" data-back>All lessons</button></div>`;
+  }
+}
+$("#lessonsView").addEventListener("click", e => {
+  const el = e.target, say = el.closest("[data-say]");
+  if (say) { A.speak([{id:"l", text:say.dataset.say, speaker:0}], {rate}); return; }
+  const op = el.closest("[data-open]");
+  if (op) { LS.open = op.dataset.open; LS.step = op.hasAttribute("data-again") ? "q" : "tip"; LS.n = 0; LS.right = 0; LS.res = null; if (LS.step === "q") LS.qs = buildQs(LESSONS.find(x => x.id === LS.open)); renderLessons(); window.scrollTo({top:0}); return; }
+  if (el.closest("[data-back]")) { LS.open = null; LS.step = "list"; renderLessons(); return; }
+  const st = el.closest("[data-step]");
+  if (st) { LS.step = st.dataset.step; if (LS.step === "q") { LS.qs = buildQs(LESSONS.find(x => x.id === LS.open)); LS.n = 0; LS.right = 0; LS.res = null; } renderLessons(); window.scrollTo({top:0}); return; }
+  const q = LS.qs[LS.n];
+  const o = el.closest(".opt[data-k]");
+  if (o && !LS.res) { const k = +o.dataset.k; answerQ(q.opts[k] === q.ans, k, "", ""); return; }
+  if (el.closest("[data-chk]") && !LS.res) { const val = $("#typeAns").value, r = checkTyped(val, q.ans); answerQ(r.ok, -1, val, r.note); return; }
+  if (el.closest("[data-nextq]")) {
+    LS.res = null;
+    if (LS.n + 1 < LS.qs.length) LS.n++;
+    else { const id = LS.open, old = prog.done[id]; if (!old || LS.right > old.best) prog.done[id] = {best:LS.right, total:LS.qs.length, at:Date.now()}; saveProg(); LS.step = "done"; }
+    renderLessons(); window.scrollTo({top:0});
+  }
+});
+$("#lessonsView").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "typeAns" && !LS.res) $("#lessonsView [data-chk]").click(); });
+$("#pmLessons").addEventListener("click", () => { $("#pmLessons").setAttribute("aria-pressed", true); $("#pmDrills").setAttribute("aria-pressed", false); $("#lessonsView").hidden = false; $("#drillsView").hidden = true; });
+$("#pmDrills").addEventListener("click", () => { $("#pmDrills").setAttribute("aria-pressed", true); $("#pmLessons").setAttribute("aria-pressed", false); $("#lessonsView").hidden = true; $("#drillsView").hidden = false; });
+renderLessons();
+renderLines();
 
 /* ---------- Quiz ---------- */
 let answers = {};
@@ -454,6 +656,11 @@ let revealed = {};
 function when(ms){ const d = ms - Date.now(); if (d < 36e5) return `in ${Math.max(1, Math.round(d/6e4))} min`; if (d < 864e5) return `in ${Math.round(d/36e5)} h`; return `in ${Math.round(d/864e5)} days`; }
 function boxes(b){ return `<span class="boxes" aria-label="Step ${b} of 5">${[0,1,2,3,4].map(i => `<i class="${i<b?"on":""}"></i>`).join("")}</span>`; }
 function card(it, due){
+  if (it.kind === "q") {
+    const typed = it.qtype === "type";
+    return `<div class="rv" data-id="${esc(it.id)}"><div class="meta"><span>${esc(it.lesson)}, missed ${it.misses}×</span>${boxes(it.box)}</div><div class="p">${esc(it.stem)}</div><p class="hint note" style="margin:0 0 10px">${esc(it.hint)}</p>
+      ${due ? (it.speak ? `<p style="margin:0 0 10px"><button class="btn small" data-say="${esc(it.speak)}">▶ Play</button></p>` : "") + (typed ? `<div class="typein row"><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer in Spanish"><button class="btn primary" data-chk>Check</button></div>` : `<div class="opts">${it.opts.map((o,k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>`) : `<p class="note" style="margin:0">Back ${when(it.due)}</p>`}</div>`;
+  }
   if (it.kind === "quiz") {
     const q = QUIZ.find(x => x.id === it.qid); if (!q) return "";
     return `<div class="rv" data-id="${esc(it.id)}"><div class="meta"><span>${q.set}, missed ${it.misses}×</span>${boxes(it.box)}</div><div class="p">${esc(q.stem)}</div><p class="hint note" style="margin:0 0 10px">${esc(q.hint)}</p>
@@ -476,7 +683,7 @@ function renderReview(){
   refreshDue();
   const due = dueList(), later = Object.values(items).filter(i => i.due > Date.now()).sort((a,b) => a.due - b.due);
   $("#reviewDue").innerHTML = due.length ? due.map(i => card(i, true)).join("")
-    : `<div class="empty panel">${Object.keys(items).length ? "Nothing due right now. Come back later." : "No mistakes saved yet. Wrong answers in Practice and corrections in Chat will show up here."}</div>`;
+    : `<div class="empty panel">${Object.keys(items).length ? "Nothing due right now. Come back later." : "No mistakes saved yet. Wrong answers in Practice and corrections in Chat show up here."}</div>`;
   $("#laterHead").hidden = !later.length;
   $("#reviewLater").innerHTML = later.map(i => card(i, false)).join("");
 }
@@ -485,11 +692,18 @@ $("#review").addEventListener("click", e => {
   const it = items[rv.dataset.id]; if (!it) return;
   const o = e.target.closest(".opt[data-k]");
   if (o) {
-    const q = QUIZ.find(x => x.id === it.qid), k = +o.dataset.k, ok = k === q.a;
+    const q = it.kind === "q" ? {a:it.opts.indexOf(it.ans), why:it.why} : QUIZ.find(x => x.id === it.qid), k = +o.dataset.k, ok = k === q.a;
     rv.querySelectorAll(".opt").forEach((b,j) => { b.disabled = true; if (j === q.a) b.classList.add("right"); if (j === k && !ok) b.classList.add("wrong"); });
     rv.insertAdjacentHTML("beforeend", `<p class="why"><b>${ok ? "Right." : "Not yet."}</b> ${esc(q.why)}</p><button class="btn small" data-next="1" style="margin-top:10px">Next</button>`);
     rv.dataset.ok = ok ? 1 : 0;
     return;
+  }
+  const say = e.target.closest("[data-say]"); if (say) { A.speak([{id:"r", text:say.dataset.say, speaker:0}], {rate}); return; }
+  const chk = e.target.closest("[data-chk]");
+  if (chk) {
+    const r = checkTyped(rv.querySelector("input").value, it.ans); rv.querySelector("input").disabled = true; chk.disabled = true;
+    rv.insertAdjacentHTML("beforeend", `<p class="why"><b>${r.ok ? "Right." : "Not yet."}</b> ${esc(r.note || "")} ${esc(it.why)}</p><button class="btn small" data-next="1" style="margin-top:10px">Next</button>`);
+    rv.dataset.ok = r.ok ? 1 : 0; return;
   }
   if (e.target.closest("[data-next]")) { grade(it, rv.dataset.ok === "1"); renderReview(); return; }
   if (e.target.closest("[data-r]")) { revealed[it.id] = true; renderReview(); return; }
@@ -513,7 +727,7 @@ function renderChat(){
   $("#chatLog").innerHTML = convo.map((m,i) => {
     if (m.role === "user") return `<div class="msg me">${esc(m.text)}</div>` + (m.correction ? `<div class="fix">Más natural: <span class="better">${esc(m.correction.better)}</span><br>${esc(m.correction.why)} <span class="note">Added to review.</span></div>` : "");
     const sl = (m.slang||[]).map(s => `<div class="tr"><b>${esc(s.term)}</b>: ${esc(s.meaning)}<span class="tag ${regClass(s.register)}">${esc(s.register)}</span>${s.unsure ? '<span class="tag check">Check with a Chilean</span>' : ""}</div>`).join("");
-    return `<div class="msg them">${esc(m.reply)}<div class="tools"><button class="btn small" data-say="${i}" aria-label="Listen">▶ Listen</button><button class="btn small" data-en="${i}">EN</button></div>${m.showEn ? `<div class="tr">${esc(m.reply_en)}</div>${sl}` : ""}</div>`;
+    return `<div class="msg them">${gloss(m.reply)}<div class="tools"><button class="btn small" data-say="${i}" aria-label="Listen">▶ Listen</button><button class="btn small" data-en="${i}">EN</button></div>${m.showEn ? `<div class="tr">${esc(m.reply_en)}</div>${sl}` : ""}</div>`;
   }).join("") + (busy ? `<div class="msg them note">Cami está escribiendo…</div>` : "");
 }
 $("#chatLog").addEventListener("click", e => {
