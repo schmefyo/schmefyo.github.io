@@ -183,6 +183,8 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 8px}
     <div id="scriptBox" hidden>
       <div class="row" style="margin-top:16px"><button class="btn small" id="trBtn" aria-pressed="false">Show English</button></div>
       <ul class="lines" id="lines"></ul>
+      <h3>What your ear will meet</h3>
+      <p class="note" style="margin-top:0">Chilean is one of the fastest-spoken Spanish accents. Many speakers soften or drop an <b>s</b> at the end of a syllable (“los chilenos” sounds like “loh chileno”), and drop the <b>d</b> in <b>-ado</b> (“cansado” sounds like “cansao”). Use the slow button first, then normal speed.</p>
       <h3>Slang and voseo in this dialogue</h3>
       <p class="note" style="margin-top:0">Tags show how casual each one is. Yellow “check” means I'm not fully sure it still sounds current, so ask a Chilean.</p>
       <ul class="gloss" id="gloss"></ul>
@@ -220,6 +222,7 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 8px}
     <h3 id="laterHead" hidden>Coming back later</h3>
     <div id="reviewLater"></div>
   </section>
+  <p class="note" style="margin-top:28px">Voice credits: the recorded voices are made with XTTS-v2 by Coqui (CPML license, non-commercial use only), cloned from volunteers in the Crowdsourced High-Quality Chilean Spanish Speech Data Set from Google, shared on OpenSLR (SLR71, CC BY-SA 4.0). They are computer-made, so a few words may sound a little off.</p>
 </main>
 
 <div class="gsheet" id="gsheet" hidden aria-live="polite"></div>
@@ -229,7 +232,7 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 8px}
     SpeechEngine.init(), .status(), .onStatus(fn),
     .speak(lines, {rate, onLine}), .stop()
   where lines = [{id, text, speaker}].
-  To use recorded Azure es-CL files later: write a RecordedEngine with the same
+  The recorded voices are mp3 files in audio/ (see tools/make-audio.md). To swap in other recordings (for example Azure es-CL): write a RecordedEngine with the same
   speak/stop methods that plays `audio/${line.id}.mp3` through an <audio> element
   (playbackRate 0.75 for slow, preservesPitch on), and set ENGINE = RecordedEngine. -->
 <script>
@@ -239,8 +242,8 @@ window.SpeechEngine = (() => {
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
   let voices = [], st = {engine:"none", ready:false, chilean:false, label:"No Spanish voice yet"}, subs = [], tts = null, cancel = false, rec = new Set(), curAudio = null, curRes = null;
   const region = v => ((v.lang||"").replace("_","-").split("-")[1]||"").toUpperCase();
-  /* What the rest of the app sees. Recorded Chilean lines (audio/index.json, made by tools/make-audio.js) win; the device voice covers any line without a recording. */
-  const view = () => rec.size ? {...st, recorded:true, ready:true, chilean:true, label:"Recorded Chilean voices (Azure es-CL) for the dialogue and lessons. Your device voice fills in anywhere else."} : st;
+  /* What the rest of the app sees. Recorded Chilean lines (audio/index.json, made by tools/make-audio.py) win; the device voice covers any line without a recording. */
+  const view = () => rec.size ? {...st, recorded:true, ready:true, chilean:true, label:"Recorded Chilean voices (AI-made from real Chilean speakers) for the dialogue and lessons. Your device voice fills in anywhere else."} : st;
   const notify = () => subs.forEach(f => { try { f(view()); } catch(e){} });
   const set = s => { st = s; notify(); };
   const audioId = (text, speaker) => { let h = 5381; for (const c of String(text).normalize("NFC")) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return "v" + (speaker ? 1 : 0) + "-" + (h >>> 0).toString(36); };
@@ -358,7 +361,7 @@ const DIALOGUE = [
   {id:"d10", speaker:1, who:"Seba", text:"Jajaja, ya po. Nos vemos el sábado, entonces.", en:"Haha, OK. See you Saturday, then."}
 ];
 const GLOSS = [
-  {t:"vai, teníai", tag:["very","Very casual"], d:"Chilean voseo: the verb changes, but the pronoun stays “tú”. Vas → vai, tenías → teníai, eres → erís, sabes → sabís. Great with friends; avoid with strangers, at work, or in writing that isn't a chat."},
+  {t:"vai, teníai", tag:["very","Very casual"], d:"Chilean voseo: the verb changes, but the pronoun stays “tú”. Vas → vai, tenías → teníai, eres → erís, sabes → sabís; -ar verbs end in -ái (trabajas → trabajái). Great with friends; with strangers, older people, or at work use “usted”, and in formal writing stick to standard “tú”."},
   {t:"po", tag:["casual","Casual"], d:"From “pues”. Softens or stresses: “ya po” (OK then), “no po” (no way), “sí po”. Everywhere among friends, not rude."},
   {t:"¿Qué onda?", tag:["casual","Casual"], d:"What's up? Used across Latin America, normal in Chile."},
   {t:"finde", tag:["casual","Casual"], d:"Short for “fin de semana”, weekend."},
@@ -508,7 +511,15 @@ const LESSONS = [
   tbl:{cap:"Which pronoun?", head:["Role","Form"], rows:[["the thing (m)","**lo**"],["the thing (f)","**la**"],["the person (to)","**le**"],["le + lo/la","**se lo / se la**"]]}},
  vocab:[["avisar","to let know|to notify|to tell","","neutral"],["contar","to tell|to recount","","neutral"],["llevar","to bring|to take|to carry","","neutral"],["invitar","to invite","","neutral"],["el agua","water","f","neutral"],["ayer","yesterday","","neutral"],["la Javi","Javi (Javiera)","","casual"]],
  sents:[["¿Le avisaste a la Javi?","Did you let Javi know?"],["Sí, le avisé anoche.","Yes, I let her know last night."],["Llevemos agua. Yo la llevo.","Let’s bring water. I’ll bring it."],["Se lo conté ayer.","I told him it yesterday."],["¿La invitamos al cerro?","Shall we invite her to the hill?"]],
- blanks:[["¿___ avisaste a la Javi?","Le|La|Lo","Did you let Javi know?"],["Yo ___ llevo. (the water)","la|lo|le","I’ll bring it."],["Se ___ conté ayer. (the news)","lo|la|le","I told him it yesterday."]]}
+ blanks:[["¿___ avisaste a la Javi?","Le|La|Lo","Did you let Javi know?"],["Yo ___ llevo. (the water)","la|lo|le","I’ll bring it."],["Se ___ conté ayer. (the news)","lo|la|le","I told him it yesterday."]]},
+{id:"cl-1-5", title:"Voseo, all the verbs", sub:"-ái, -ís, and -ai",
+ tip:{title:"Voseo for every verb",
+  body:"Chilean voseo is a verb pattern, not a pronoun: friends say **tú** (not “vos”) and change the verb ending. In the present, **-ar** verbs end in **-ái** (**trabajái**, **hablái**), and **-er** and **-ir** verbs end in **-ís** (**comís**, **vivís**). In the imperfect, every verb ends in **-ai**: **llegabai**, **teníai**.\n\nThree verbs are irregular: **ir** is **vai**, **ser** is **erís** (or **soi**, also common), and **haber** is **hai** (as in **¿hai pan?**, “is there bread?”). For “go!” say **anda**, not “ve”.\n\nHow casual is it? Very casual, and mostly spoken. It's the usual way friends talk, but the standard written form is still **tú trabajas**, and you'd use **usted** with strangers, older people, and at work.",
+  ex:[["¿Tú trabajái el sábado?","Do you work on Saturday?"],["¿Vivís cerca del metro?","Do you live near the metro?"],["Antes llegabai más tarde.","You used to arrive later."]],
+  tbl:{cap:"Standard tú and Chilean voseo", head:["Standard tú","Chilean voseo"], rows:[["trabajas","**trabajái**"],["vives","**vivís**"],["llegabas","**llegabai**"],["eres","**erís**"]]}},
+ vocab:[["trabajar","to work","","neutral"],["vivir","to live","","neutral"],["anda","go (a friendly command)","","casual"],["puntual","punctual|on time","","neutral"],["antes","before|used to|in the past","","neutral"],["¿hai…?","is there…?|are there…?","","casual"]],
+ sents:[["¿Tú trabajái el sábado?","Do you work on Saturday?"],["¿Vivís cerca del metro?","Do you live near the metro?"],["Anda al cerro, po.","Go to the hill, you know."],["Tú erís muy puntual.","You're very punctual."],["Antes llegabai más tarde.","You used to arrive later."]],
+ blanks:[["¿Tú ___ el sábado? (trabajar)","trabajái|trabajas|trabajo","Do you work on Saturday?"],["¿___ cerca del metro? (vivir)","Vivís|Vivo|Vive","Do you live near the metro?"],["Antes ___ más tarde. (llegar)","llegabai|llegaba|llegué","You used to arrive later."]]}
 ];
 const TAGLBL = {neutral:"Neutral", casual:"Casual", very:"Very casual", vulgar:"Mildly vulgar"};
 const fold = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[¿¡?!.,;:()“”"…]/g,"").replace(/\s+/g," ").trim();
@@ -659,7 +670,7 @@ $("#pmLessons").addEventListener("click", () => { $("#pmLessons").setAttribute("
 $("#pmDrills").addEventListener("click", () => { $("#pmDrills").setAttribute("aria-pressed", true); $("#pmLessons").setAttribute("aria-pressed", false); $("#lessonsView").hidden = true; $("#drillsView").hidden = false; });
 renderLessons();
 renderLines();
-/* the lines tools/make-audio.js records: [{text, speaker}] (0 = Cami's voice, 1 = Seba's) */
+/* the lines tools/make-audio.py records: [{text, speaker}] (0 = Cami's voice, 1 = Seba's) */
 window.__audioLines = () => [...DIALOGUE.map(L => ({text:L.text, speaker:L.speaker})), ...LESSONS.flatMap(l => [...l.vocab.map(v => ({text:v[0], speaker:0})), ...l.sents.map(x => ({text:x[0], speaker:0})), ...l.tip.ex.map(x => ({text:x[0], speaker:0}))])];
 
 /* ---------- Quiz ---------- */
@@ -747,7 +758,7 @@ $("#review").addEventListener("click", e => {
 /* ---------- Chat with Cami ---------- */
 const PERSONA = `You are Cami, a 27-year-old woman from Santiago, Chile, who lives in Ñuñoa. You are texting your friend, an English speaker learning Spanish at about B1 level, to make weekend plans in Santiago (hikes such as Cerro San Cristóbal, lunch in Bellavista or Barrio Italia, a feria, a museum, a day trip to Valparaíso or Cajón del Maipo).
 Rules:
-- Reply in natural, casual Chilean Spanish a B1 learner can follow: 1 to 3 short sentences. Use some Chilean voseo (vai, querís, tenís) and light slang (po, ya, cachai, bacán), but no vulgar words.
+- Reply in natural, casual Chilean Spanish a B1 learner can follow: 1 to 3 short sentences. Use Chilean verbal voseo with the pronoun tú (never the pronoun vos): -ái for -ar verbs (trabajái, hablái), -ís for -er and -ir verbs (querís, tenís, vivís), vai, erís or soi, and -ai in the imperfect (teníai, llegabai) and light slang (po, ya, cachai, bacán), but no vulgar words.
 - Keep the plan moving: ask one simple question back.
 - Gently correct at most ONE error in the learner's last message, preferring object pronouns (lo, la, le, se, placement) and preterite vs. imperfect. Ignore missing accents and small typos. If the message is fine, correction is null.
 - Never correct inside "reply"; stay in character there.
