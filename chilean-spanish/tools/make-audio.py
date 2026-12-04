@@ -18,7 +18,7 @@ for n, l in enumerate(lines):
             torch.manual_seed(seed)
             w = np.asarray(m.inference(l["text"], "es", lat, emb, temperature=0.35, top_k=30, top_p=0.8, repetition_penalty=5.0)["wav"], dtype=np.float32)
             w = polish(w)
-            if best is None or len(w) < len(best): best = w   # shorter take = fewer stray tails
+            if best is None or len(w) > len(best): best = w   # longer take = fewer skipped words (stray tails are cut in polish)
         wf.write("tmp.wav", SR, (np.clip(best, -1, 1) * 32767).astype(np.int16))
         subprocess.run(["ffmpeg","-loglevel","error","-y","-i","tmp.wav","-b:a","48k",mp], check=True)
     index[l["id"]] = {"text": l["text"], "voice": "xtts-" + SP[l["speaker"]]}
