@@ -1,0 +1,550 @@
+<title>Finde en Santiago</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm study tool for one learner
+   IDEA a weekend in Santiago, seen from the city floor up to the Andes
+   PICTURE a layered skyline band: Andes with snow, Cerro San Cristóbal, and city blocks
+   COLOUR white ground, cordillera blue band, copper for actions, green and red for answers
+   TYPE Archivo 800 display + Figtree text
+   LAYOUT one centred column up to 720px; picture band on top, sticky tabs, then the active section */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1626);
+--ink:light-dark(#121a2b,#e8edf6);
+--soft:light-dark(#5a6478,#9aa6bb);
+--line:light-dark(#dde3ec,#25324a);
+--panel:light-dark(#f4f7fb,#142036);
+--blue:light-dark(#16325c,#9fc0ef);
+--band:#16325c;
+--copper:light-dark(#b4521f,#f08a52);
+--copperbg:light-dark(#fbeee6,#3a2416);
+--ok:light-dark(#1d7a4f,#5fd39b);
+--okbg:light-dark(#e6f5ed,#13321f);
+--bad:light-dark(#b3261e,#ff8a80);
+--badbg:light-dark(#fcebea,#3b1716);
+--warn:light-dark(#8a5a00,#f5c56b);
+--warnbg:light-dark(#fff5dc,#33280f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.hero{position:relative;background:var(--band);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+.hero svg{display:block;width:100%;height:220px}
+.hero .t{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px)}
+.hero h1{font:800 clamp(30px,7vw,44px)/1.05 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.hero p{margin:4px 0 0;font-size:15px;color:#d5e2f5;max-width:30em}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px}
+nav.tabs button{flex:1;font:600 15px Figtree,sans-serif;background:none;border:0;border-bottom:3px solid transparent;color:var(--soft);padding:14px 4px 11px;cursor:pointer;min-height:48px}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--copper)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--copper);color:#fff;font-size:12px;line-height:20px}
+main{padding-block:20px 60px}
+h2{font:800 26px/1.1 Archivo,sans-serif;letter-spacing:-.02em;margin:4px 0 6px}
+h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 8px}
+.lead{color:var(--soft);margin:0 0 16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.voice{display:flex;gap:10px;align-items:flex-start;font-size:14px;border-radius:10px;padding:10px 12px;margin-bottom:16px}
+.voice.good{background:var(--okbg);color:var(--ok)}
+.voice.warn{background:var(--warnbg);color:var(--warn)}
+.voice b{font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 15px Figtree,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--copper)}
+.btn:focus-visible,nav.tabs button:focus-visible,.opt:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.btn.primary{background:var(--copper);border-color:var(--copper);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:600 14px Figtree,sans-serif;border:0;background:var(--bg);color:var(--soft);padding:10px 14px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+.hidden-script{margin-top:16px;border:2px dashed var(--line);border-radius:12px;padding:22px 16px;text-align:center;color:var(--soft)}
+.lines{list-style:none;margin:16px 0 0;padding:0}
+.lines li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.lines li.playing .es{color:var(--copper)}
+.who{font:700 13px Figtree,sans-serif;color:var(--blue);padding-top:3px;width:42px}
+.es{font-size:17px;font-weight:500}
+.en{grid-column:2;color:var(--soft);font-size:15px}
+.play1{background:none;border:0;color:var(--soft);cursor:pointer;font-size:18px;padding:0 4px;min-width:36px;min-height:36px}
+.gloss{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.gloss li{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.gloss .term{font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.tag.neutral{background:var(--panel);color:var(--soft);border:1px solid var(--line)}
+.tag.casual{background:var(--okbg);color:var(--ok)}
+.tag.very{background:var(--copperbg);color:var(--copper)}
+.tag.vulgar{background:var(--badbg);color:var(--bad)}
+.tag.check{background:var(--warnbg);color:var(--warn)}
+.gloss p{margin:4px 0 0;font-size:15px;color:var(--soft)}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.q .n{font-size:13px;font-weight:700;color:var(--soft)}
+.q .stem{font-size:18px;font-weight:500;margin:4px 0 2px}
+.q .hint{font-size:14px;color:var(--soft);margin:0 0 10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
+.opt{font:500 16px Figtree,sans-serif;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--copper)}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.why{margin:10px 0 0;font-size:15px;padding:8px 10px;border-radius:8px;background:var(--panel)}
+.why b{font-weight:700}
+.score{font-weight:700}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:260px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:16px}
+.msg.them{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--blue);color:var(--bg);border-bottom-right-radius:4px}
+.msg .tools{display:flex;gap:6px;margin-top:6px}
+.msg .tr{color:var(--soft);font-size:14px;margin-top:4px}
+.fix{align-self:flex-end;max-width:85%;font-size:14px;background:var(--copperbg);color:var(--ink);border-radius:10px;padding:8px 12px}
+.fix .better{font-weight:700;color:var(--copper)}
+.compose{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;background:var(--bg);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
+.compose textarea{flex:1;font:16px Figtree,sans-serif;border:1px solid var(--soft);border-radius:10px;padding:10px 12px;resize:none;min-height:48px;background:var(--bg);color:var(--ink)}
+.note{font-size:14px;color:var(--soft)}
+.rv{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.rv .meta{font-size:13px;color:var(--soft);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rv .p{font-size:17px;font-weight:500;margin:6px 0}
+.boxes{display:flex;gap:3px}
+.boxes i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.boxes i.on{background:var(--ok)}
+.empty{text-align:center;padding:30px 16px;color:var(--soft)}
+.banner{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--copperbg);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.lines li.playing .es{transition:color .2s}}
+</style>
+
+<header class="hero">
+  <svg viewBox="0 0 800 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16325c"/><stop offset="1" stop-color="#2f5d8f"/></linearGradient>
+      <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9d8ec"/></linearGradient>
+    </defs>
+    <rect width="800" height="220" fill="url(#sky)"/>
+    <g transform="translate(0,30)">
+    <path d="M0 120 L70 78 L120 96 L190 52 L250 88 L320 40 L380 82 L450 30 L520 76 L590 44 L650 84 L720 50 L800 88 L800 190 L0 190Z" fill="#5679a6"/>
+    <path d="M190 52 L170 64 L182 66 L192 60 L204 70 L214 62Z M320 40 L298 54 L312 56 L322 49 L334 60 L344 52Z M450 30 L426 46 L440 48 L452 40 L464 52 L476 44Z M590 44 L568 58 L582 60 L592 53 L604 63 L614 56Z M720 50 L700 62 L712 64 L722 57 L734 67 L742 61Z" fill="url(#snow)"/>
+    <path d="M0 140 L90 112 L160 124 L260 100 L360 122 L470 104 L580 126 L700 108 L800 122 L800 190 L0 190Z" fill="#3e6593" opacity=".9"/>
+    <path d="M520 190 C540 150 580 118 620 112 C660 108 690 130 720 190Z" fill="#244a73"/>
+    <g fill="#ffffff"><rect x="616" y="96" width="5" height="16" rx="2"/><circle cx="618.5" cy="93" r="3"/></g>
+    <g fill="#10243f">
+      <rect x="20" y="150" width="40" height="40"/><rect x="64" y="140" width="28" height="50"/><rect x="96" y="158" width="50" height="32"/>
+      <rect x="150" y="146" width="34" height="44"/><rect x="188" y="160" width="60" height="30"/><rect x="252" y="138" width="26" height="52"/>
+      <path d="M300 190 L304 70 L316 66 L328 70 L332 190Z"/><rect x="340" y="152" width="44" height="38"/><rect x="388" y="142" width="30" height="48"/>
+      <rect x="422" y="162" width="54" height="28"/><rect x="480" y="150" width="34" height="40"/><rect x="740" y="156" width="60" height="34"/>
+    </g>
+    <g fill="#f0b48a" opacity=".85"><rect x="306" y="90" width="3" height="3"/><rect x="320" y="104" width="3" height="3"/><rect x="310" y="124" width="3" height="3"/><rect x="72" y="150" width="3" height="3"/><rect x="162" y="160" width="3" height="3"/><rect x="396" y="156" width="3" height="3"/><rect x="490" y="164" width="3" height="3"/></g>
+    </g>
+  </svg>
+  <div class="t"><div class="wrap">
+    <h1>Finde en Santiago</h1>
+    <p>Making weekend plans with a friend, in casual Chilean Spanish at B1.</p>
+  </div></div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections"><div class="wrap">
+  <button role="tab" id="tab-listen" aria-controls="listen" aria-selected="true">Listen</button>
+  <button role="tab" id="tab-practice" aria-controls="practice" aria-selected="false">Practice</button>
+  <button role="tab" id="tab-chat" aria-controls="chat" aria-selected="false">Chat</button>
+  <button role="tab" id="tab-review" aria-controls="review" aria-selected="false">Review<span class="badge" id="dueBadge" hidden>0</span></button>
+</div></nav>
+
+<main class="wrap">
+  <div class="banner" id="dueBanner" hidden><span id="dueText"></span><button class="btn small primary" id="goReview">Review now</button></div>
+
+  <section id="listen" role="tabpanel" aria-labelledby="tab-listen">
+    <h2>Cami and Seba plan Saturday</h2>
+    <p class="lead">Listen first. The text unlocks after you've heard it once.</p>
+    <div class="voice warn" id="voiceStatus">Checking your device for a Spanish voice…</div>
+    <div class="row">
+      <button class="btn primary" id="playAll">▶ Play dialogue</button>
+      <div class="seg" role="group" aria-label="Speed">
+        <button id="spNormal" aria-pressed="true">Normal</button>
+        <button id="spSlow" aria-pressed="false">Slow</button>
+      </div>
+      <button class="btn" id="stopBtn" hidden>Stop</button>
+    </div>
+    <div class="hidden-script" id="scriptLock">
+      <p style="margin:0 0 10px">The text is hidden so you practise listening.</p>
+      <button class="btn" id="revealBtn" disabled>Reveal text</button>
+    </div>
+    <div id="scriptBox" hidden>
+      <div class="row" style="margin-top:16px"><button class="btn small" id="trBtn" aria-pressed="false">Show English</button></div>
+      <ul class="lines" id="lines"></ul>
+      <h3>Slang and voseo in this dialogue</h3>
+      <p class="note" style="margin-top:0">Tags show how casual each one is. Yellow “check” means I'm not fully sure it still sounds current, so ask a Chilean.</p>
+      <ul class="gloss" id="gloss"></ul>
+    </div>
+  </section>
+
+  <section id="practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
+    <h2>Pronouns and past tenses</h2>
+    <p class="lead">Ten questions from the same weekend. Wrong answers go to your review list.</p>
+    <div id="quiz"></div>
+    <div class="panel row" style="justify-content:space-between"><span class="score" id="score">0 of 10 answered</span><button class="btn small" id="resetQuiz">Start over</button></div>
+  </section>
+
+  <section id="chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+    <h2>Text with Cami</h2>
+    <p class="lead">Write in Spanish and make a plan for the weekend. Cami answers in one to three sentences, and fixes one thing at a time.</p>
+    <div class="chat" id="chatLog" aria-live="polite"></div>
+    <form class="compose" id="chatForm">
+      <label for="chatInput" class="sr" hidden>Your message</label>
+      <textarea id="chatInput" rows="2" placeholder="Escribe aquí… (p. ej. ¡Hola Cami! ¿Qué hacemos el sábado?)"></textarea>
+      <button class="btn primary" id="sendBtn" type="submit">Send</button>
+    </form>
+    <p class="note" id="chatNote"></p>
+  </section>
+
+  <section id="review" role="tabpanel" aria-labelledby="tab-review" hidden>
+    <h2>Your mistakes, coming back</h2>
+    <p class="lead">Each item returns after 10 minutes, then 1, 3, 7, and 16 days. Get it right five times and it's done.</p>
+    <p class="note" id="storeNote"></p>
+    <div id="reviewDue"></div>
+    <h3 id="laterHead" hidden>Coming back later</h3>
+    <div id="reviewLater"></div>
+  </section>
+</main>
+
+<!-- ============ AUDIO ENGINE (swap point) ============
+  Everything that makes sound lives here. The rest of the app only calls:
+    SpeechEngine.init(), .status(), .onStatus(fn),
+    .speak(lines, {rate, onLine}), .stop()
+  where lines = [{id, text, speaker}].
+  To use recorded Azure es-CL files later: write a RecordedEngine with the same
+  speak/stop methods that plays `audio/${line.id}.mp3` through an <audio> element
+  (playbackRate 0.75 for slow, preservesPitch on), and set ENGINE = RecordedEngine. -->
+<script>
+window.SpeechEngine = (() => {
+  const ACCENT = {CL:"Chilean",AR:"Argentine",UY:"Uruguayan",PE:"Peruvian",BO:"Bolivian",MX:"Mexican",US:"US Spanish",CO:"Colombian",VE:"Venezuelan",ES:"Spain",EC:"Ecuadorian",PR:"Puerto Rican","419":"general Latin American"};
+  const PREF = ["CL","AR","UY","PE","BO","419","MX","US","CO","EC","VE","PR","ES"];
+  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+  let voices = [], st = {engine:"none", ready:false, chilean:false, label:"No Spanish voice yet"}, subs = [], tts = null, cancel = false;
+  const region = v => ((v.lang||"").replace("_","-").split("-")[1]||"").toUpperCase();
+  const set = s => { st = s; subs.forEach(f => { try { f(st); } catch(e){} }); };
+
+  function pickDevice(){
+    if (!synth) return false;
+    const es = synth.getVoices().filter(v => /^es/i.test(v.lang||""));
+    if (!es.length) return false;
+    es.sort((a,b) => {
+      const ra = PREF.indexOf(region(a)), rb = PREF.indexOf(region(b));
+      return (ra<0?99:ra) - (rb<0?99:rb) || (b.localService===false) - (a.localService===false);
+    });
+    const r = region(es[0]);
+    voices = es.filter(v => region(v) === r).slice(0,2);
+    const chilean = r === "CL";
+    set({engine:"device", ready:true, chilean, voiceName:es[0].name, lang:es[0].lang,
+      label: chilean ? `Using your device's Chilean voice (${es[0].name}).`
+                     : `No Chilean voice on this device, so this uses ${es[0].name}, a ${ACCENT[r]||"different"} accent (${es[0].lang}). Chilean speech drops more final “s” sounds and is faster than this.`});
+    return true;
+  }
+
+  async function init(){
+    if (pickDevice()) return;
+    if (synth) {
+      synth.addEventListener?.("voiceschanged", () => { if (st.engine !== "device") pickDevice(); });
+      await new Promise(r => setTimeout(r, 1200));
+      if (pickDevice()) return;
+    }
+    try { tts = await window.claude?.use?.("tts"); } catch(e) { tts = null; }
+    if (st.engine === "device") return;
+    if (tts) set({engine:"claude", ready:true, chilean:false, label:"Your device has no Spanish voice, so this uses a Claude voice reading in Spanish. Its accent is not Chilean."});
+    else set({engine:"none", ready:false, chilean:false, label:"No Spanish voice is available here. You can still read the dialogue: tap Reveal text."});
+  }
+
+  function speakDevice(lines, {rate=1, onLine}={}){
+    cancel = false; synth.cancel();
+    return new Promise(resolve => {
+      let i = 0;
+      const next = () => {
+        if (cancel || i >= lines.length) { onLine?.(-1); return resolve(!cancel); }
+        const L = lines[i], u = new SpeechSynthesisUtterance(L.text);
+        const v = voices[L.speaker % voices.length];
+        u.voice = v; u.lang = v.lang; u.rate = rate;
+        u.pitch = voices.length > 1 ? 1 : (L.speaker ? 0.8 : 1.1);
+        onLine?.(i);
+        u.onend = () => { i++; setTimeout(next, 250); };
+        u.onerror = () => { i++; next(); };
+        synth.speak(u);
+      };
+      next();
+    });
+  }
+
+  async function speakClaude(lines, {rate=1, onLine}={}){
+    cancel = false;
+    const off = tts.onLine(e => onLine?.(e.line));
+    try {
+      await tts.speak(lines.map(L => ({text:L.text, language:"es", voice: L.speaker ? "rounded" : "airy", rate: Math.max(.7, rate)})));
+      return true;
+    } catch(e) { return false; } finally { off(); onLine?.(-1); }
+  }
+
+  return {
+    init, status: () => st,
+    onStatus: f => { subs.push(f); f(st); },
+    speak: (lines, o) => st.engine === "device" ? speakDevice(lines, o) : st.engine === "claude" ? speakClaude(lines, o) : Promise.resolve(false),
+    stop: () => { cancel = true; synth?.cancel(); tts?.stop?.().catch(()=>{}); }
+  };
+})();
+</script>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- Content ---------- */
+const DIALOGUE = [
+  {id:"d1", speaker:0, who:"Cami", text:"¡Hola, Seba! ¿Qué onda? ¿Qué vai a hacer este finde?", en:"Hi Seba! What's up? What are you doing this weekend?"},
+  {id:"d2", speaker:1, who:"Seba", text:"Nada todavía, po. ¿Teníai algo en mente?", en:"Nothing yet. Did you have something in mind?"},
+  {id:"d3", speaker:0, who:"Cami", text:"Estaba pensando en subir el cerro San Cristóbal el sábado en la mañana.", en:"I was thinking of hiking up Cerro San Cristóbal on Saturday morning."},
+  {id:"d4", speaker:1, who:"Seba", text:"Ya, buena. Pero temprano, porque después hace un calor terrible.", en:"OK, nice. But early, because later it gets terribly hot."},
+  {id:"d5", speaker:0, who:"Cami", text:"Obvio. ¿Nos juntamos a las nueve en Pío Nono?", en:"Of course. Shall we meet at nine on Pío Nono street?"},
+  {id:"d6", speaker:1, who:"Seba", text:"Dale. Y después podríamos almorzar en Bellavista. ¿Cachai algún lugar bueno?", en:"Sure. And afterwards we could have lunch in Bellavista. Do you know a good place?"},
+  {id:"d7", speaker:0, who:"Cami", text:"Sí, hay una picada de completos buenísima. La descubrí el año pasado.", en:"Yes, there's a great little hot-dog spot. I found it last year."},
+  {id:"d8", speaker:1, who:"Seba", text:"¡Bacán! ¿Le digo a la Javi también? Cuando éramos chicos, siempre subíamos juntos.", en:"Awesome! Should I tell Javi too? When we were kids, we always went up together."},
+  {id:"d9", speaker:0, who:"Cami", text:"Sí, dile. Ah, y llevemos agua, que la otra vez se me olvidó y casi me muero.", en:"Yes, tell her. Oh, and let's bring water, because last time I forgot it and nearly died."},
+  {id:"d10", speaker:1, who:"Seba", text:"Jajaja, ya po. Nos vemos el sábado, entonces.", en:"Haha, OK. See you Saturday, then."}
+];
+const GLOSS = [
+  {t:"vai, teníai", tag:["very","Very casual"], d:"Chilean voseo: the verb changes, but the pronoun stays “tú”. Vas → vai, tenías → teníai, eres → erís, sabes → sabís. Great with friends; avoid with strangers, at work, or in writing that isn't a chat."},
+  {t:"po", tag:["casual","Casual"], d:"From “pues”. Softens or stresses: “ya po” (OK then), “no po” (no way), “sí po”. Everywhere among friends, not rude."},
+  {t:"¿Qué onda?", tag:["casual","Casual"], d:"What's up? Used across Latin America, normal in Chile."},
+  {t:"finde", tag:["casual","Casual"], d:"Short for “fin de semana”, weekend."},
+  {t:"ya", tag:["neutral","Neutral"], d:"OK, sure, fine. Chileans say it constantly, also to mean “got it”."},
+  {t:"buena", tag:["casual","Casual"], d:"Nice, good call. Short for “buena idea”."},
+  {t:"dale", tag:["casual","Casual"], d:"OK, let's do it. Common in Chile, though some people link it more with Argentina.", check:true},
+  {t:"cachai / cachar", tag:["casual","Casual"], d:"“¿Cachai?” is “you know?” or “get it?”. Cachar is to understand or to know; here, “do you know (of) a good place?”. Very Chilean, not vulgar."},
+  {t:"picada", tag:["casual","Casual"], d:"A cheap, unpretentious place with great food, usually a local secret."},
+  {t:"completo", tag:["neutral","Neutral"], d:"The Chilean hot dog, loaded with toppings such as avocado, tomato, and mayo. It's just the food's name."},
+  {t:"bacán", tag:["casual","Casual"], d:"Awesome, cool. Widely understood, but younger people may prefer other words now.", check:true},
+  {t:"la Javi", tag:["casual","Casual"], d:"Putting “el” or “la” before a first name is normal in casual Chilean speech. Javi is short for Javiera."},
+  {t:"weón / huevón", tag:["vulgar","Mildly vulgar"], d:"Not in this dialogue, but you'll hear it constantly. Between friends it just means “dude”; with the wrong person or tone it's an insult. Listen a lot before using it."},
+  {t:"la raja", tag:["vulgar","Mildly vulgar"], d:"Not in this dialogue. “Está la raja” means it's amazing. Fine with friends, not with your boss or someone's grandparents.", check:true}
+];
+const QUIZ = [
+  {id:"p1", set:"Pronouns", stem:"¿Y la entrada al cerro? ¿___ buscamos en el mapa?", hint:"And the entrance to the hill? Shall we look it up on the map?", opts:["La","Lo","Le"], a:0, why:"“La entrada” is feminine and receives the action directly, so it's “la”."},
+  {id:"p2", set:"Pronouns", stem:"¿Le diste el agua a Seba? Sí, ___ di.", hint:"Did you give the water to Seba? Yes, I gave it to him.", opts:["se lo","le lo","lo le","se la"], a:0, why:"“Le” turns into “se” before lo/la, and the person (se) goes first; “el agua” is masculine, so “lo”."},
+  {id:"p3", set:"Placement", stem:"Pick the correct sentence: “I want to invite her.”", hint:"With an infinitive.", opts:["Quiero la invitar.","Quiero invitarla.","Invitar la quiero."], a:1, why:"With an infinitive, stick the pronoun on the end (invitarla) or put it before the conjugated verb (la quiero invitar), never between them."},
+  {id:"p4", set:"Pronouns", stem:"¿Le contaste a la Javi? Sí, ___ conté anoche.", hint:"Did you tell Javi? Yes, I told her last night.", opts:["la","le","lo","se"], a:1, why:"You tell something TO Javi, so she's the indirect object: “le”, even though she's female."},
+  {id:"p5", set:"Placement", stem:"Seba asks if he should tell Javi. Cami says: “Yes, tell her!”", hint:"An affirmative command.", opts:["¡Le di!","¡Dile!","¡Dila!","¡Lo dile!"], a:1, why:"In a yes-command the pronoun joins the end (dile); in a no-command it goes in front (no le digas)."},
+  {id:"t1", set:"Past tenses", stem:"Cuando éramos chicos, siempre ___ el cerro.", hint:"When we were kids, we always went up the hill.", opts:["subimos","subíamos"], a:1, why:"“Siempre” plus a repeated past habit takes the imperfect."},
+  {id:"t2", set:"Past tenses", stem:"El sábado pasado ___ el cerro con Cami.", hint:"Last Saturday I went up the hill with Cami.", opts:["subí","subía"], a:0, why:"One finished trip at a specific time takes the preterite."},
+  {id:"t3", set:"Past tenses", stem:"___ las nueve cuando llegamos a Pío Nono.", hint:"It was nine when we got to Pío Nono.", opts:["Fueron","Eran"], a:1, why:"Telling the time in the past is always imperfect."},
+  {id:"t4", set:"Past tenses", stem:"Estábamos almorzando cuando ___ la Javi.", hint:"We were having lunch when Javi arrived.", opts:["llegó","llegaba"], a:0, why:"The background action is imperfect; the event that interrupts it is preterite."},
+  {id:"t5", set:"Past tenses", stem:"La picada ___ llena, así que esperamos veinte minutos.", hint:"The place was full, so we waited twenty minutes.", opts:["estuvo","estaba"], a:1, why:"Describing how things were at that moment (the scene) takes the imperfect."}
+];
+
+/* ---------- Tabs ---------- */
+const TABS = ["listen","practice","chat","review"];
+function show(name){
+  TABS.forEach(t => { $("#"+t).hidden = t !== name; $("#tab-"+t).setAttribute("aria-selected", t === name); });
+  try { localStorage.setItem("finde.tab", name); } catch(e){}
+  if (name === "review") renderReview();
+}
+TABS.forEach(t => $("#tab-"+t).addEventListener("click", () => show(t)));
+$("#goReview").addEventListener("click", () => show("review"));
+
+/* ---------- Listening ---------- */
+let rate = 1, heard = false, trOn = false;
+const A = window.SpeechEngine;
+A.onStatus(s => {
+  const el = $("#voiceStatus");
+  el.className = "voice " + (s.chilean ? "good" : "warn");
+  el.textContent = s.label;
+  if (s.engine === "none" && s.label.startsWith("No Spanish voice is")) $("#revealBtn").disabled = false;
+});
+A.init();
+function setRate(r){ rate = r; $("#spNormal").setAttribute("aria-pressed", r === 1); $("#spSlow").setAttribute("aria-pressed", r !== 1); }
+$("#spNormal").addEventListener("click", () => setRate(1));
+$("#spSlow").addEventListener("click", () => setRate(0.7));
+function highlight(i){ document.querySelectorAll("#lines li").forEach((li,k) => li.classList.toggle("playing", k === i)); }
+async function play(lines){
+  $("#stopBtn").hidden = false; $("#playAll").disabled = true;
+  const done = await A.speak(lines, {rate, onLine: i => highlight(lines.length === 1 && i === 0 ? DIALOGUE.indexOf(lines[0]) : i)});
+  $("#stopBtn").hidden = true; $("#playAll").disabled = false; highlight(-1);
+  return done;
+}
+$("#playAll").addEventListener("click", async () => {
+  const ok = await play(DIALOGUE);
+  if (ok || A.status().engine !== "none") { heard = true; $("#revealBtn").disabled = false; }
+});
+$("#stopBtn").addEventListener("click", () => { A.stop(); heard = true; $("#revealBtn").disabled = false; });
+$("#revealBtn").addEventListener("click", () => { $("#scriptLock").hidden = true; $("#scriptBox").hidden = false; });
+$("#trBtn").addEventListener("click", e => { trOn = !trOn; e.target.setAttribute("aria-pressed", trOn); e.target.textContent = trOn ? "Hide English" : "Show English"; renderLines(); });
+function renderLines(){
+  $("#lines").innerHTML = DIALOGUE.map((L,i) => `<li><span class="who">${L.who}</span><span class="es">${esc(L.text)}</span><button class="play1" data-i="${i}" aria-label="Play this line">▶</button>${trOn ? `<span class="en">${esc(L.en)}</span>` : ""}</li>`).join("");
+}
+$("#lines").addEventListener("click", e => { const b = e.target.closest(".play1"); if (b) play([DIALOGUE[+b.dataset.i]]); });
+renderLines();
+$("#gloss").innerHTML = GLOSS.map(g => `<li><span class="term">${esc(g.t)}</span><span class="tag ${g.tag[0]}">${g.tag[1]}</span>${g.check ? '<span class="tag check">Check with a Chilean</span>' : ""}<p>${esc(g.d)}</p></li>`).join("");
+
+/* ---------- Review store (db per person, else this browser) ---------- */
+const STEPS = [10*60e3, 864e5, 3*864e5, 7*864e5, 16*864e5];
+let items = {}, col = null, storeKind = "local";
+function loadLocal(){ try { items = JSON.parse(localStorage.getItem("finde.review") || "{}"); } catch(e){ items = {}; } }
+function saveLocal(){ try { localStorage.setItem("finde.review", JSON.stringify(items)); } catch(e){} }
+async function put(it){
+  items[it.id] = it; refreshDue();
+  if (col) { try { await col.doc(it.id).set(it); } catch(e){ saveLocal(); } } else saveLocal();
+}
+async function drop(id){
+  delete items[id]; refreshDue(); renderReview();
+  if (col) { try { await col.doc(id).delete(); } catch(e){} } else saveLocal();
+}
+function addMistake(it){
+  const old = items[it.id];
+  put({...it, box:0, due:Date.now() + STEPS[0], misses:(old?.misses||0) + 1, added: old?.added || Date.now()});
+}
+loadLocal();
+(async () => {
+  try {
+    const [db, user] = await Promise.all([window.claude?.use?.("db"), window.claude?.use?.("user")]);
+    if (!db || !user) throw 0;
+    const uid = await user.id();
+    col = db.collection("data/users/" + uid + "/review");
+    storeKind = "db";
+    const timer = setTimeout(() => { $("#storeNote").textContent = "Can't reach your saved list right now. New mistakes are still kept."; }, 10000);
+    col.onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(timer);
+      const fromDb = {}; snap.docs.forEach(d => fromDb[d.id] = d.data());
+      const local = items; items = fromDb;
+      Object.values(local).forEach(it => { if (!items[it.id]) put(it); });
+      try { localStorage.removeItem("finde.review"); } catch(e){}
+      refreshDue(); if (!$("#review").hidden) renderReview();
+      $("#storeNote").textContent = "Saved to your account, privately. Only you can see this list.";
+    }, () => { clearTimeout(timer); col = null; storeKind = "local"; $("#storeNote").textContent = "Saved in this browser only."; });
+  } catch(e) { $("#storeNote").textContent = "Saved in this browser only, so it won't follow you to other devices."; }
+  refreshDue();
+})();
+function dueList(){ const now = Date.now(); return Object.values(items).filter(i => i.due <= now).sort((a,b) => a.due - b.due); }
+function refreshDue(){
+  const n = dueList().length;
+  $("#dueBadge").hidden = !n; $("#dueBadge").textContent = n;
+  $("#dueBanner").hidden = !n || !$("#review").hidden;
+  $("#dueText").textContent = n === 1 ? "1 mistake is ready to review." : `${n} mistakes are ready to review.`;
+}
+setInterval(refreshDue, 30e3);
+
+/* ---------- Quiz ---------- */
+let answers = {};
+function renderQuiz(){
+  $("#quiz").innerHTML = QUIZ.map((q,n) => {
+    const a = answers[q.id];
+    return `<div class="q" data-id="${q.id}"><div class="n">${n+1}. ${q.set}</div><div class="stem">${esc(q.stem)}</div><p class="hint">${esc(q.hint)}</p>
+      <div class="opts">${q.opts.map((o,k) => `<button class="opt ${a!=null && k===q.a ? "right" : ""} ${a===k && k!==q.a ? "wrong" : ""}" data-k="${k}" ${a!=null ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>
+      ${a!=null ? `<p class="why"><b>${a===q.a ? "Right." : "Not quite."}</b> ${esc(q.why)}</p>` : ""}</div>`;
+  }).join("");
+  const done = Object.keys(answers).length, right = QUIZ.filter(q => answers[q.id] === q.a).length;
+  $("#score").textContent = done < 10 ? `${done} of 10 answered, ${right} right` : `Done: ${right} of 10 right`;
+}
+$("#quiz").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b) return;
+  const q = QUIZ.find(x => x.id === b.closest(".q").dataset.id), k = +b.dataset.k;
+  answers[q.id] = k;
+  if (k !== q.a) addMistake({id:"quiz-"+q.id, kind:"quiz", qid:q.id});
+  renderQuiz();
+});
+$("#resetQuiz").addEventListener("click", () => { answers = {}; renderQuiz(); });
+renderQuiz();
+
+/* ---------- Review ---------- */
+let revealed = {};
+function when(ms){ const d = ms - Date.now(); if (d < 36e5) return `in ${Math.max(1, Math.round(d/6e4))} min`; if (d < 864e5) return `in ${Math.round(d/36e5)} h`; return `in ${Math.round(d/864e5)} days`; }
+function boxes(b){ return `<span class="boxes" aria-label="Step ${b} of 5">${[0,1,2,3,4].map(i => `<i class="${i<b?"on":""}"></i>`).join("")}</span>`; }
+function card(it, due){
+  if (it.kind === "quiz") {
+    const q = QUIZ.find(x => x.id === it.qid); if (!q) return "";
+    return `<div class="rv" data-id="${esc(it.id)}"><div class="meta"><span>${q.set}, missed ${it.misses}×</span>${boxes(it.box)}</div><div class="p">${esc(q.stem)}</div><p class="hint note" style="margin:0 0 10px">${esc(q.hint)}</p>
+      ${due ? `<div class="opts">${q.opts.map((o,k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>` : `<p class="note" style="margin:0">Back ${when(it.due)}</p>`}</div>`;
+  }
+  const r = revealed[it.id];
+  return `<div class="rv" data-id="${esc(it.id)}"><div class="meta"><span>From your chat</span>${boxes(it.box)}</div>
+    <p class="note" style="margin:6px 0 0">You wrote:</p><div class="p">${esc(it.original)}</div>
+    ${due ? (r ? `<p class="why"><b class="better" style="color:var(--copper)">${esc(it.better)}</b><br>${esc(it.why)}</p><div class="row" style="margin-top:10px"><button class="btn small" data-g="0">Still hard</button><button class="btn small primary" data-g="1">I had it</button></div>`
+      : `<p class="note">Say the better version out loud, then check.</p><button class="btn small" data-r="1">Show the better version</button>`)
+      : `<p class="note" style="margin:0">Back ${when(it.due)}</p>`}</div>`;
+}
+function grade(it, ok){
+  if (!ok) return put({...it, box:0, due:Date.now() + STEPS[0], misses:(it.misses||0)+1});
+  const box = it.box + 1;
+  if (box >= STEPS.length) return drop(it.id);
+  return put({...it, box, due:Date.now() + STEPS[box]});
+}
+function renderReview(){
+  refreshDue();
+  const due = dueList(), later = Object.values(items).filter(i => i.due > Date.now()).sort((a,b) => a.due - b.due);
+  $("#reviewDue").innerHTML = due.length ? due.map(i => card(i, true)).join("")
+    : `<div class="empty panel">${Object.keys(items).length ? "Nothing due right now. Come back later." : "No mistakes saved yet. Wrong answers in Practice and corrections in Chat will show up here."}</div>`;
+  $("#laterHead").hidden = !later.length;
+  $("#reviewLater").innerHTML = later.map(i => card(i, false)).join("");
+}
+$("#review").addEventListener("click", e => {
+  const rv = e.target.closest(".rv"); if (!rv) return;
+  const it = items[rv.dataset.id]; if (!it) return;
+  const o = e.target.closest(".opt[data-k]");
+  if (o) {
+    const q = QUIZ.find(x => x.id === it.qid), k = +o.dataset.k, ok = k === q.a;
+    rv.querySelectorAll(".opt").forEach((b,j) => { b.disabled = true; if (j === q.a) b.classList.add("right"); if (j === k && !ok) b.classList.add("wrong"); });
+    rv.insertAdjacentHTML("beforeend", `<p class="why"><b>${ok ? "Right." : "Not yet."}</b> ${esc(q.why)}</p><button class="btn small" data-next="1" style="margin-top:10px">Next</button>`);
+    rv.dataset.ok = ok ? 1 : 0;
+    return;
+  }
+  if (e.target.closest("[data-next]")) { grade(it, rv.dataset.ok === "1"); renderReview(); return; }
+  if (e.target.closest("[data-r]")) { revealed[it.id] = true; renderReview(); return; }
+  const g = e.target.closest("[data-g]");
+  if (g) { delete revealed[it.id]; grade(it, g.dataset.g === "1"); renderReview(); }
+});
+
+/* ---------- Chat with Cami ---------- */
+const PERSONA = `You are Cami, a 27-year-old woman from Santiago, Chile, who lives in Ñuñoa. You are texting your friend, an English speaker learning Spanish at about B1 level, to make weekend plans in Santiago (hikes such as Cerro San Cristóbal, lunch in Bellavista or Barrio Italia, a feria, a museum, a day trip to Valparaíso or Cajón del Maipo).
+Rules:
+- Reply in natural, casual Chilean Spanish a B1 learner can follow: 1 to 3 short sentences. Use some Chilean voseo (vai, querís, tenís) and light slang (po, ya, cachai, bacán), but no vulgar words.
+- Keep the plan moving: ask one simple question back.
+- Gently correct at most ONE error in the learner's last message, preferring object pronouns (lo, la, le, se, placement) and preterite vs. imperfect. Ignore missing accents and small typos. If the message is fine, correction is null.
+- Never correct inside "reply"; stay in character there.
+- "slang" lists Chilean words you used in this reply that a B1 learner may not know, with a short English meaning and how casual each is ("neutral", "casual", "very casual"). Set "unsure" true if you are not confident it still sounds current among Chileans in their 20s.
+Return ONLY JSON: {"reply": string, "reply_en": string, "correction": null | {"original": string, "better": string, "why": string (one line, plain English)}, "slang": [{"term": string, "meaning": string, "register": string, "unsure": boolean}]}`;
+const OPENER = {role:"assistant", reply:"¡Holaaa! ¿Qué vai a hacer este finde? Yo ando con ganas de salir a algún lado, po.", reply_en:"Heyyy! What are you doing this weekend? I really feel like going out somewhere.", slang:[{term:"vai", meaning:"voseo form of “vas” (you go)", register:"very casual"},{term:"ando con ganas de", meaning:"I feel like (doing something)", register:"casual"},{term:"po", meaning:"from “pues”, softens the sentence", register:"casual"}]};
+let convo = [OPENER], sample = null, busy = false, sampleTried = false;
+function regClass(r){ return /very/i.test(r) ? "very" : /vulgar/i.test(r) ? "vulgar" : /neutral/i.test(r) ? "neutral" : "casual"; }
+function renderChat(){
+  $("#chatLog").innerHTML = convo.map((m,i) => {
+    if (m.role === "user") return `<div class="msg me">${esc(m.text)}</div>` + (m.correction ? `<div class="fix">Más natural: <span class="better">${esc(m.correction.better)}</span><br>${esc(m.correction.why)} <span class="note">Added to review.</span></div>` : "");
+    const sl = (m.slang||[]).map(s => `<div class="tr"><b>${esc(s.term)}</b>: ${esc(s.meaning)}<span class="tag ${regClass(s.register)}">${esc(s.register)}</span>${s.unsure ? '<span class="tag check">Check with a Chilean</span>' : ""}</div>`).join("");
+    return `<div class="msg them">${esc(m.reply)}<div class="tools"><button class="btn small" data-say="${i}" aria-label="Listen">▶ Listen</button><button class="btn small" data-en="${i}">EN</button></div>${m.showEn ? `<div class="tr">${esc(m.reply_en)}</div>${sl}` : ""}</div>`;
+  }).join("") + (busy ? `<div class="msg them note">Cami está escribiendo…</div>` : "");
+}
+$("#chatLog").addEventListener("click", e => {
+  const s = e.target.closest("[data-say]"), en = e.target.closest("[data-en]");
+  if (s) A.speak([{id:"chat", text:convo[+s.dataset.say].reply, speaker:0}], {rate});
+  if (en) { const m = convo[+en.dataset.en]; m.showEn = !m.showEn; renderChat(); }
+});
+$("#chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = $("#chatInput").value.trim(); if (!text || busy) return;
+  if (!sampleTried) { sampleTried = true; try { sample = await window.claude?.use?.("sample"); } catch(err){ sample = null; } }
+  if (!sample) { $("#chatNote").textContent = "Chat needs permission to ask Claude, which isn't available in this view. Open the artifact on claude.ai while signed in."; return; }
+  const me = {role:"user", text}; convo.push(me); $("#chatInput").value = ""; busy = true; renderChat(); $("#chatNote").textContent = "";
+  const transcript = convo.map(m => m.role === "user" ? `Learner: ${m.text}` : `Cami: ${m.reply}`).join("\n");
+  try {
+    const out = await sample.json(`${PERSONA}\n\nConversation so far:\n${transcript}\n\nWrite Cami's next message as JSON.`, {cache:false, modelTier:"default"});
+    if (out?.correction?.better) {
+      me.correction = out.correction;
+      addMistake({id:"chat-" + Date.now(), kind:"chat", original:out.correction.original || text, better:out.correction.better, why:out.correction.why || ""});
+    }
+    convo.push({role:"assistant", reply:String(out?.reply || "¿Cómo? No te caché, ¿me lo decís de nuevo?"), reply_en:String(out?.reply_en || ""), slang:Array.isArray(out?.slang) ? out.slang : []});
+  } catch(err) {
+    convo.pop(); $("#chatInput").value = text;
+    $("#chatNote").textContent = err?.code === "not_granted" ? "Claude access was declined, so Cami can't answer. You can allow it from the artifact's Permissions menu." : err?.code === "rate_limited" ? "Too many messages at once. Wait a minute and send again." : "Cami didn't answer that time. Try sending again.";
+  }
+  busy = false; renderChat();
+});
+$("#chatInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#chatForm").requestSubmit(); } });
+renderChat();
+
+let start = "listen"; try { start = localStorage.getItem("finde.tab") || "listen"; } catch(e){}
+show(TABS.includes(start) ? start : "listen");
+}
+</script>
