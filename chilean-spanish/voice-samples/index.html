@@ -22,15 +22,15 @@ button:hover{border-color:var(--copper)}button.on{background:var(--copper);borde
 button:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
 </style>
 <div class="wrap">
-<h1>Chilean voice samples, round 2</h1>
-<p>Six voices cloned from real Chilean volunteers' recordings (OpenSLR SLR71), using the XTTS-v2 model. Listen to each and tell me which letters you like for Cami and Seba, or say none.</p>
+<h1>Chilean voice samples, round 3</h1>
+<p>Same voices A, B, and E, now cleaned up: I cut the stray noise that was trailing after the sentences, smoothed the edges, and reduced the hiss. The "old" rows are last round's versions for comparison. Tell me whether the new ones sound smoother, and which female voice you want for Cami.</p>
 <div class="s"><b>Line 1:</b> Hola, ¿qué vai a hacer este finde?<br><b>Line 2:</b> Nos juntamos el sábado en la mañana, ¿cachai?</div>
 <div id="list"></div>
-<p style="margin-top:20px;font-size:14px">Voices A to C are female speakers and D to F are male speakers, according to the dataset. Credit: XTTS-v2 by Coqui (CPML, non-commercial use), and the Crowdsourced High-Quality Chilean Spanish Speech Data Set from Google (CC BY-SA 4.0).</p>
+<p style="margin-top:20px;font-size:14px">Credit: XTTS-v2 by Coqui (CPML, non-commercial use), and the Crowdsourced High-Quality Chilean Spanish Speech Data Set from Google (CC BY-SA 4.0).</p>
 </div>
 <script>
 {
-const V=[["a","Voice A","female speaker"],["b","Voice B","female speaker"],["c","Voice C","female speaker"],["d","Voice D","male speaker"],["e","Voice E","male speaker"],["f","Voice F","male speaker"]];
+const V=[["r3a","A, new","female, cleaned"],["r3b","B, new","female, cleaned"],["r3e","E, new","male, cleaned"],["a","A, old","female"],["b","B, old","female"],["e","E, old","male"]];
 const list=document.getElementById("list");let cur=null,curBtn=null;
 list.innerHTML=V.map(([id,name,note])=>`<div class="row"><div><b>${name}</b><span>${note}</span></div><button data-f="${id}-0">▶ Line 1</button><button data-f="${id}-1">▶ Line 2</button></div>`).join("");
 list.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(cur){cur.pause();curBtn&&curBtn.classList.remove("on");}
