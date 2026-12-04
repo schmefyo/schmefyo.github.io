@@ -51,6 +51,7 @@ h3{font:700 17px/1.3 Figtree,sans-serif;margin:22px 0 8px}
 .voice.good{background:var(--okbg);color:var(--ok)}
 .voice.warn{background:var(--warnbg);color:var(--warn)}
 .voice b{font-weight:700}
+.voice[hidden]{display:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{font:600 15px Figtree,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
 .btn:hover{border-color:var(--copper)}
@@ -406,6 +407,7 @@ A.onStatus(s => {
   const el = $("#voiceStatus");
   el.className = "voice " + (s.chilean ? "good" : "warn");
   el.textContent = s.label;
+  el.hidden = !!s.recorded;   // recorded voices need no notice; the device-voice warnings still show
   if (s.engine === "none" && s.label.startsWith("No Spanish voice is")) $("#revealBtn").disabled = false;
 });
 A.init();
