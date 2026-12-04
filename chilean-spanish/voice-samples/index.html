@@ -1,0 +1,39 @@
+<title>Chilean Voice Samples</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday tool: a quick listening test
+   IDEA a row of numbered voices to audition, like trying on shirts
+   PICTURE the list itself
+   COLOUR white ground, cordillera blue, copper for play
+   TYPE system sans
+   LAYOUT one column, two play buttons per voice */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1626);--ink:light-dark(#121a2b,#e8edf6);--soft:light-dark(#5a6478,#9aa6bb);--line:light-dark(#dde3ec,#25324a);--panel:light-dark(#f4f7fb,#142036);--blue:light-dark(#16325c,#9fc0ef);--copper:light-dark(#b4521f,#f08a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-left,0px)) 60px max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:30px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em;color:var(--blue)}
+p{margin:0 0 12px;color:var(--soft)}
+.s{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:14px 0;color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row b{display:block}.row span{font-size:13px;color:var(--soft)}
+button{font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--copper)}button.on{background:var(--copper);border-color:var(--copper);color:#fff}
+button:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+</style>
+<div class="wrap">
+<h1>Chilean voice samples</h1>
+<p>Open-source Chilean Spanish voices (Meta's MMS speech model, fine-tuned on Google's Chilean Spanish recordings). Listen to each and tell me which voice number you like for Cami and for Seba, or say none.</p>
+<div class="s"><b>Line 1:</b> Hola, ¿qué vai a hacer este finde?<br><b>Line 2:</b> Nos juntamos el sábado en la mañana, ¿cachai?</div>
+<div id="list"></div>
+<p style="margin-top:20px;font-size:14px">Voices are labelled by pitch, which is only a guess at male or female. Credit: Meta MMS (CC BY-NC 4.0), ylacombe's fine-tunes, and Google's crowdsourced Chilean Spanish dataset (CC BY-SA 4.0).</p>
+</div>
+<script>
+{
+const V=[["mono","Voice 1","lower pitch, sounds male"],...Array.from({length:14},(_,i)=>["multi"+String(i).padStart(2,"0"),"Voice "+(i+2),"higher pitch, sounds female"])];
+const list=document.getElementById("list");let cur=null,curBtn=null;
+list.innerHTML=V.map(([id,name,note])=>`<div class="row"><div><b>${name}</b><span>${note}</span></div><button data-f="${id}-0">▶ Line 1</button><button data-f="${id}-1">▶ Line 2</button></div>`).join("");
+list.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(cur){cur.pause();curBtn&&curBtn.classList.remove("on");}
+cur=new Audio("audio/"+b.dataset.f+".mp3");curBtn=b;b.classList.add("on");cur.onended=()=>b.classList.remove("on");cur.onerror=()=>b.classList.remove("on");cur.play().catch(()=>b.classList.remove("on"));});
+}
+</script>
