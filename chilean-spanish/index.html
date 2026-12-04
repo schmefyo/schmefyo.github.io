@@ -237,9 +237,23 @@ window.SpeechEngine = (() => {
   const ACCENT = {CL:"Chilean",AR:"Argentine",UY:"Uruguayan",PE:"Peruvian",BO:"Bolivian",MX:"Mexican",US:"US Spanish",CO:"Colombian",VE:"Venezuelan",ES:"Spain",EC:"Ecuadorian",PR:"Puerto Rican","419":"general Latin American"};
   const PREF = ["CL","AR","UY","PE","BO","419","MX","US","CO","EC","VE","PR","ES"];
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
-  let voices = [], st = {engine:"none", ready:false, chilean:false, label:"No Spanish voice yet"}, subs = [], tts = null, cancel = false;
+  let voices = [], st = {engine:"none", ready:false, chilean:false, label:"No Spanish voice yet"}, subs = [], tts = null, cancel = false, rec = new Set(), curAudio = null, curRes = null;
   const region = v => ((v.lang||"").replace("_","-").split("-")[1]||"").toUpperCase();
-  const set = s => { st = s; subs.forEach(f => { try { f(st); } catch(e){} }); };
+  /* What the rest of the app sees. Recorded Chilean lines (audio/index.json, made by tools/make-audio.js) win; the device voice covers any line without a recording. */
+  const view = () => rec.size ? {...st, recorded:true, ready:true, chilean:true, label:"Recorded Chilean voices (Azure es-CL) for the dialogue and lessons. Your device voice fills in anywhere else."} : st;
+  const notify = () => subs.forEach(f => { try { f(view()); } catch(e){} });
+  const set = s => { st = s; notify(); };
+  const audioId = (text, speaker) => { let h = 5381; for (const c of String(text).normalize("NFC")) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return "v" + (speaker ? 1 : 0) + "-" + (h >>> 0).toString(36); };
+  async function loadRecorded(){ try { const r = await fetch("audio/index.json"); if (!r.ok) return; rec = new Set(Object.keys(await r.json())); notify(); } catch(e){} }
+  function playRecorded(L, rate){
+    const id = audioId(L.text, L.speaker); if (!rec.has(id)) return Promise.resolve(false);
+    return new Promise(res => {
+      const a = new window.Audio("audio/" + id + ".mp3"); a.playbackRate = rate < 1 ? rate : 1; a.preservesPitch = true;
+      curAudio = a; curRes = res;
+      a.onended = () => res(true); a.onerror = () => res(false);
+      a.play().catch(() => res(false));
+    });
+  }
 
   function pickDevice(){
     if (!synth) return false;
@@ -258,7 +272,8 @@ window.SpeechEngine = (() => {
     return true;
   }
 
-  async function init(){
+  async function init(){ await Promise.all([initDevice(), loadRecorded()]); notify(); }
+  async function initDevice(){
     if (pickDevice()) return;
     if (synth) {
       synth.addEventListener?.("voiceschanged", () => { if (st.engine !== "device") pickDevice(); });
@@ -299,11 +314,27 @@ window.SpeechEngine = (() => {
     } catch(e) { return false; } finally { off(); onLine?.(-1); }
   }
 
+  /* Plays line by line: the recording if there is one, else the device (or Claude) voice. Returns false only when nothing could play. */
+  async function speak(lines, {rate=1, onLine}={}){
+    if (!rec.size && st.engine === "none") return false;
+    cancel = false; synth?.cancel();
+    for (let i = 0; i < lines.length; i++) {
+      if (cancel) break;
+      onLine?.(i);
+      const ok = await playRecorded(lines[i], rate);
+      if (!ok && !cancel && st.engine === "device") await speakDevice([lines[i]], {rate});
+      else if (!ok && !cancel && st.engine === "claude") await speakClaude([lines[i]], {rate});
+      if (cancel) break;
+      await new Promise(r => setTimeout(r, 250));
+    }
+    onLine?.(-1);
+    return !cancel;
+  }
   return {
-    init, status: () => st,
-    onStatus: f => { subs.push(f); f(st); },
-    speak: (lines, o) => st.engine === "device" ? speakDevice(lines, o) : st.engine === "claude" ? speakClaude(lines, o) : Promise.resolve(false),
-    stop: () => { cancel = true; synth?.cancel(); tts?.stop?.().catch(()=>{}); }
+    init, audioId, status: view,
+    onStatus: f => { subs.push(f); f(view()); },
+    speak,
+    stop: () => { cancel = true; synth?.cancel(); tts?.stop?.().catch(()=>{}); curAudio?.pause(); curRes?.(true); }
   };
 })();
 </script>
@@ -545,7 +576,7 @@ function checkTyped(val, ans){
 function buildQs(l){
   const allV = LESSONS.flatMap(x => x.vocab.map(v => v[1].split("|")[0]));
   const allS = LESSONS.flatMap(x => x.sents.map(s => s[1]));
-  const canHear = A.status().engine !== "none";
+  const canHear = A.status().ready;
   const qs = [];
   shuf(l.vocab).slice(0, 5).forEach(v => {
     const ans = v[1].split("|")[0];
@@ -628,6 +659,8 @@ $("#pmLessons").addEventListener("click", () => { $("#pmLessons").setAttribute("
 $("#pmDrills").addEventListener("click", () => { $("#pmDrills").setAttribute("aria-pressed", true); $("#pmLessons").setAttribute("aria-pressed", false); $("#lessonsView").hidden = true; $("#drillsView").hidden = false; });
 renderLessons();
 renderLines();
+/* the lines tools/make-audio.js records: [{text, speaker}] (0 = Cami's voice, 1 = Seba's) */
+window.__audioLines = () => [...DIALOGUE.map(L => ({text:L.text, speaker:L.speaker})), ...LESSONS.flatMap(l => [...l.vocab.map(v => ({text:v[0], speaker:0})), ...l.sents.map(x => ({text:x[0], speaker:0})), ...l.tip.ex.map(x => ({text:x[0], speaker:0}))])];
 
 /* ---------- Quiz ---------- */
 let answers = {};
